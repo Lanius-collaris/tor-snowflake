@@ -691,7 +691,7 @@ index 98379b5..a5d24b0 100644
  	exited := !assoc.inFastRecovery
 diff --git a/cc_alg/frcc.go b/cc_alg/frcc.go
 new file mode 100644
-index 0000000..b017f8c
+index 0000000..b8cd22d
 --- /dev/null
 +++ b/cc_alg/frcc.go
 @@ -0,0 +1,783 @@
@@ -1064,7 +1064,7 @@ index 0000000..b017f8c
 +func (frcc *FRCC) getProbeExcess() uint32 {
 +	param := &frcc.Param
 +
-+	targetFlowCount := frcc.getTargetFlowCount()
++	targetFlowCount := max(frcc.getTargetFlowCount(), 1.0)
 +	excess := param.ProbeMultiplier * targetFlowCount
 +	excess *= float32(int64(frcc.RoundData.MaxRate) * param.UBRTTErr.Microseconds())
 +	t1 := uint64(excess)
