@@ -1,7 +1,13 @@
 package snowflake_proxy
 
 import (
+	"fmt"
+	"log"
+	"math/rand"
+	"strings"
 	"time"
+
+	"github.com/pion/logging"
 )
 
 // bytesLogger is an interface which is used to allow logging the throughput
@@ -84,3 +90,28 @@ func (b *bytesSyncLogger) GetStat() (in int64, out int64) {
 }
 
 func formatTraffic(amount int64) (value int64, unit string) { return amount / 1000, "KB" }
+
+type PacketLossLoggerFactory struct {
+	*logging.DefaultLoggerFactory
+}
+
+func (f *PacketLossLoggerFactory) NewLogger(scope string) logging.LeveledLogger {
+	return &PacketLossLogger{
+		LeveledLogger: f.DefaultLoggerFactory.NewLogger(scope),
+		ID:            rand.Uint32(),
+	}
+}
+
+type PacketLossLogger struct {
+	logging.LeveledLogger
+	ID uint32
+}
+
+func (l *PacketLossLogger) Tracef(format string, args ...any) {
+	//ignore level if packet loss is detected
+	if strings.HasSuffix(format, " (FR)") || strings.HasSuffix(format, " (RTO)") {
+		log.Printf(fmt.Sprintf("id 0x%x, %s", l.ID, format), args...)
+	} else {
+		l.LeveledLogger.Tracef(format, args...)
+	}
+}

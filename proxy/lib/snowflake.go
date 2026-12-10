@@ -42,6 +42,7 @@ import (
 
 	"github.com/gorilla/websocket"
 	"github.com/pion/ice/v4"
+	"github.com/pion/logging"
 	"github.com/pion/transport/v4/stdnet"
 	"github.com/pion/webrtc/v4"
 
@@ -427,7 +428,9 @@ func (d dataChannelHandlerWithRelayURL) datachannelHandler(conn *webRTCConn, rem
 }
 
 func (sf *SnowflakeProxy) makeWebRTCAPI() *webrtc.API {
-	settingsEngine := webrtc.SettingEngine{}
+	settingsEngine := webrtc.SettingEngine{
+		LoggerFactory: &PacketLossLoggerFactory{logging.NewDefaultLoggerFactory()},
+	}
 
 	settingsEngine.SetIncludeLoopbackCandidate(sf.KeepLocalAddresses)
 
